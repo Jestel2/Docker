@@ -21,6 +21,7 @@ paths:
   tv: /mnt/Media/TV Shows
   movies: /mnt/Media/Videos
   truenas_root: /mnt/Jestertek
+  dispatcharr_recordings: /mnt/Media/Recordings/Dispatcharr
 
 published_ports:
   qbittorrent: 8080
@@ -29,6 +30,7 @@ published_ports:
   prowlarr: 9696
   flaresolverr: 8191
   seerr: 5055
+  dispatcharr: 9191
   preserved_additional: [9898, 7879, 9697]
 
 secrets:
@@ -60,3 +62,10 @@ optimization:
 integration_secrets_required:
   QBITTORRENT_WEBUI_PASSWORD: op://JesterTek/ARR Stack/QBITTORRENT_WEBUI_PASSWORD
   CLEANUPARR_ADMIN_PASSWORD: op://JesterTek/ARR Stack/CLEANUPARR_ADMIN_PASSWORD
+
+dispatcharr:
+  profile: live-tv
+  bind_ip_default: 127.0.0.1
+  version: 0.35.1
+  status: staged; confirm active host and storage before deployment
+  operations_repo: https://github.com/Jestel2/dispatcharr
