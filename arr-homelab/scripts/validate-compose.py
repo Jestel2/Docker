@@ -34,8 +34,8 @@ assert dispatcharr['ports'][0]['target'] == 9191
 assert dispatcharr['ports'][0]['host_ip'] == '127.0.0.1'
 assert not any(p['target'] == 9191 for p in services['gluetun']['ports'])
 assert {v['target']: v['source'] for v in dispatcharr['volumes']} == {
-    '/data': '/opt/docker-stacks/arr-stack/config/dispatcharr',
-    '/data/recordings': '/mnt/Media/Recordings/Dispatcharr',
+    '/data': str(source.resolve().parent / 'config/dispatcharr'),
+    '/data/recordings': '/mnt/Jestertek/Recordings/Dispatcharr',
 }
 assert all(v['bind']['create_host_path'] is False for v in dispatcharr['volumes'])
 assert all('@sha256:' in s['image'] for s in services.values())

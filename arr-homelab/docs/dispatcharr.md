@@ -2,66 +2,57 @@
 
 Operations repository: https://github.com/Jestel2/dispatcharr
 
-The ARR Compose file is the sole source of truth for the service. The stable
-upstream 0.35.1 image is pinned to the published multi-architecture digest
-(`sha256:0885574e929b77e7b7d2f5ab9715b0b731dc84757411a9543aeb6acef35673f5`), not the mutable latest tag.
-See https://github.com/Dispatcharr/Dispatcharr/pkgs/container/dispatcharr/versions
-and https://dispatcharr.github.io/Dispatcharr-Docs/installation/.
+Upstream 0.35.1 is pinned to the stable multi-architecture image digest in
+the ARR Compose file. See https://github.com/Dispatcharr/Dispatcharr/pkgs/container/dispatcharr/versions.
 
-## Rollout (not yet deployed)
+## Verified deployment target (2026-12-31)
 
-1. Confirm the active ARR host (VM 128 was planned; the older Git inventory
-   lists 10.20.60.13). Use the existing host's actual Compose project and file.
-   Confirm the live Compose configuration matches Git or reconcile differences
-   first. Do not overwrite unknown live configuration.
-2. Confirm sufficient CPU/RAM, free local disk, and no TCP 9191 listener.
-   Confirm `/mnt/Media` is the intended, mounted TrueNAS media share using
-   `findmnt -T /mnt/Media` and `mountpoint -q /mnt/Media`; stop if not.
-3. On the confirmed host, create
-   `/opt/docker-stacks/arr-stack/config/dispatcharr` on local storage and
-   `/mnt/Media/Recordings/Dispatcharr` on the mounted share. Verify write
-   permissions for the upstream container and do not recursively chmod/chown
-   the share. Database state must stay local, not on CIFS.
-4. Install the reviewed service stanza in the live Compose file, preserving
-   existing services and secret rendering. The default port binds loopback
-   only; for Plex connectivity persist DISPATCHARR_BIND_IP=<verified ARR LAN
-   address> in the host's rendered environment template or managed environment
-   and restrict TCP 9191 to authorized LAN clients/Plex at the firewall. No
-   public port forward or Cloudflare route. If a reverse proxy is later used,
-   configure explicit trusted proxies per upstream docs.
-5. From the live stack directory, render secrets and start ONLY Dispatcharr:
+- Proxmox pve6, QEMU VM 128 (arr), 10.20.60.39.
+- Active project: arr-stack.
+- Working directory:
+  /opt/docker-stacks/arr-stack/staging/packb-final-20261227-r4/arr-stack
+- Active compose files, in order: compose.yaml, compose.override.yaml,
+  ../compose.legacy-read-only.yaml.
+- The live base file matched the earlier Git blob before adding Dispatcharr.
+- TrueNAS share: /mnt/Jestertek (CIFS //truenas.tape.local/Jestertek).
+  /mnt/Media itself is NOT a mount; its individual legacy subdirectories are
+  separate mounts. Do not record to /mnt/Media/Recordings.
+- App data: ./config/dispatcharr relative to active project directory.
+- DVR data: /mnt/Jestertek/Recordings/Dispatcharr.
+- Port 9191 binds loopback by default; set DISPATCHARR_BIND_IP=10.20.60.39
+  in the active private .env for direct Plex LAN access after verifying IP.
+  Keep private; no public port forward or tunnel. Restrict access to
+  authorized networks via existing perimeter policies.
+- Existing stack management scripts may hold stale host/path inventory.
+  Reconcile separately; do not run a broad redeploy to install Dispatcharr.
 
-   ```bash
-   cd /opt/docker-stacks/arr-stack
-   sudo ./scripts/render-arr-env.sh
-   sudo docker compose --env-file /run/arr-stack.env --profile live-tv config --quiet
-   sudo docker compose --env-file /run/arr-stack.env --profile live-tv pull dispatcharr
-   sudo docker compose --env-file /run/arr-stack.env --profile live-tv up -d --no-deps dispatcharr
-   sudo docker compose --env-file /run/arr-stack.env ps dispatcharr
-   sudo rm -f /run/arr-stack.env
-   ```
+## Deployment
 
-   Remove the temporary env file even if a step fails. Do not print it or
-   resolved Compose output into logs. A normal ARR redeploy without the
-   live-tv profile won't start this optional service. For future Dispatcharr
-   updates, explicitly target the service as above.
-6. Confirm HTTP response on the configured address, initialize admin from the
-   LAN or a local SSH tunnel, enter authorized provider and guide credentials
-   in the UI, and verify playback. Use 1Password to retain credentials and
-   restrict access to application state/backups; never commit them.
-7. In Plex Live TV & DVR, add the HDHomeRun URL copied from Dispatcharr's
-   Channels page, map the guide, then test one live stream and one recording.
-   Verify storage is on TrueNAS if using Dispatcharr DVR. Choose Plex DVR or
-   Dispatcharr DVR for each recording, not both unless intentional.
-8. Optionally add an internal DNS record `dispatcharr.jestertek.cc` pointing
-   to the verified host; no public exposure. DNS is not provisioned by Compose.
+Verify hostname, project labels, mounts, writable directories, free space,
+available RAM, port 9191 and image digest. Then install only the reviewed
+Dispatcharr base-file stanza, keeping all existing overrides, private env
+files, and service configuration intact. Back up the live base with mode 600
+before modifying it. Do not print resolved configuration or credentials.
 
-## Rollback and maintenance
+From the verified working directory:
+```bash
+docker compose -p arr-stack -f compose.yaml -f compose.override.yaml -f ../compose.legacy-read-only.yaml --profile live-tv config --quiet
+docker compose -p arr-stack -f compose.yaml -f compose.override.yaml -f ../compose.legacy-read-only.yaml --profile live-tv pull dispatcharr
+docker compose -p arr-stack -f compose.yaml -f compose.override.yaml -f ../compose.legacy-read-only.yaml --profile live-tv up -d --no-deps dispatcharr
+docker compose -p arr-stack -f compose.yaml -f compose.override.yaml -f ../compose.legacy-read-only.yaml --profile live-tv ps dispatcharr
+```
 
-Use the same live project, render the environment, and run
-`sudo docker compose --env-file /run/arr-stack.env --profile live-tv stop dispatcharr`.
-Remove the temporary env file. Existing ARR services must remain unchanged.
-Do not use `down` or remove volumes. Keep /data and recordings; take consistent
-application backups during a maintenance window before changing image digest.
-Restore the matching database backup if rolling back across schema changes.
-Confirm the preexisting ARR containers and their health states after rollout.
+Use the active existing secret handling, not placeholder credentials. Never
+commit private .env, provider URLs, credentials, database files or recordings.
+Verify HTTP and container stability, then initialize the admin from the LAN,
+configure authorized sources/guide, and attach the app's HDHomeRun URL in Plex.
+DNS can be added internally after verifying the address. Confirm an actual
+recording is on the mounted TrueNAS share.
+
+## Rollback
+
+Use the same Compose file list, project and profile to stop only dispatcharr.
+Keep its data and recordings. Restore backed-up base file and env only if
+required; don't revert unrelated subsequent changes. Never run project-wide
+down. Before any image update back up the database consistently; restore the
+matching database if rolling back across a schema migration.
