@@ -238,12 +238,12 @@ services:
     - "${DISPATCHARR_BIND_IP:-127.0.0.1}:9191:9191"
     volumes:
     - type: bind
-      source: /opt/docker-stacks/arr-stack/config/dispatcharr
+      source: ./config/dispatcharr
       target: /data
       bind:
         create_host_path: false
     - type: bind
-      source: /mnt/Media/Recordings/Dispatcharr
+      source: /mnt/Jestertek/Recordings/Dispatcharr
       target: /data/recordings
       bind:
         create_host_path: false

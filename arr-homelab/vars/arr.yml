@@ -21,7 +21,7 @@ paths:
   tv: /mnt/Media/TV Shows
   movies: /mnt/Media/Videos
   truenas_root: /mnt/Jestertek
-  dispatcharr_recordings: /mnt/Media/Recordings/Dispatcharr
+  dispatcharr_recordings: /mnt/Jestertek/Recordings/Dispatcharr
 
 published_ports:
   qbittorrent: 8080
@@ -67,5 +67,8 @@ dispatcharr:
   profile: live-tv
   bind_ip_default: 127.0.0.1
   version: 0.35.1
-  status: staged; confirm active host and storage before deployment
+  status: target verified on pve6 VM 128; runtime activation tracked separately
+  verified_host: 10.20.60.39
+  verified_compose_dir: /opt/docker-stacks/arr-stack/staging/packb-final-20261227-r4/arr-stack
+  config_dir: ./config/dispatcharr
   operations_repo: https://github.com/Jestel2/dispatcharr
