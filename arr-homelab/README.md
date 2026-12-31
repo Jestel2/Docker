@@ -16,6 +16,8 @@ This repository folder stores sanitized stack configuration and lightweight app 
 - FlareSolverr behind Gluetun.
 - Seerr behind Gluetun.
 
+- Dispatcharr (optional `live-tv` profile; independent of Gluetun). See [live TV rollout](docs/dispatcharr.md).
+
 ## Current Layout
 
 ```text
@@ -32,6 +34,7 @@ The active `/opt/docker-stacks/arr-stack/compose.yaml` publishes application por
 - `9696/tcp`: Prowlarr
 - `8191/tcp`: FlareSolverr
 - `5055/tcp`: Seerr
+- `9191/tcp`: Dispatcharr (optional, loopback by default)
 - Additional live mappings preserved: `9898`, `7879`, `9697` (purpose unverified).
 
 ## Configuration Model
