@@ -29,7 +29,10 @@ the ARR Compose file. See https://github.com/Dispatcharr/Dispatcharr/pkgs/contai
 ## Deployment
 
 Verify hostname, project labels, mounts, writable directories, free space,
-available RAM, port 9191 and image digest. Then install only the reviewed
+available RAM, port 9191 and image digest. Create the local app data directory
+owned by UID/GID 1000:1000 with mode 0750 before starting (the upstream image
+defaults to UID/GID 1000); a root-owned 0750 directory caused a startup loop.
+Do not recursively chown the NAS share. Then install only the reviewed
 Dispatcharr base-file stanza, keeping all existing overrides, private env
 files, and service configuration intact. Back up the live base with mode 600
 before modifying it. Do not print resolved configuration or credentials.
@@ -48,6 +51,15 @@ Verify HTTP and container stability, then initialize the admin from the LAN,
 configure authorized sources/guide, and attach the app's HDHomeRun URL in Plex.
 DNS can be added internally after verifying the address. Confirm an actual
 recording is on the mounted TrueNAS share.
+
+## Deployment evidence — 2026-12-31
+
+- Deployed through pve6 guest agent to VM 128; pinned image pulled and only Dispatcharr started.
+- Live base Git blob matched the reviewed merge `b42cb4e01d3460e80beafa13aa3d5d1dde9ea9fa`; all existing rendered service definitions and nine running container IDs remained unchanged.
+- Restricted pre-change backups: `/root/dispatcharr-predeploy-20261231-114850` in VM 128 (Compose base and private env).
+- Initial restart loop resolved by setting only the local app-data directory to 1000:1000, mode 0750. After manual restart, restart count 0 and HTTP 200 both locally and from Plex VM 114.
+- Confirmed container mounts: local `/data` and `/mnt/Jestertek/Recordings/Dispatcharr` at `/data/recordings`; test write on TrueNAS succeeded. Free RAM after initialization: about 2.8 GiB available.
+- UI reached superuser setup at http://10.20.60.39:9191/. Admin, source, guide, internal DNS and Plex tuner/DVR configuration are pending; live stream playback not yet tested.
 
 ## Rollback
 
