@@ -1,0 +1,28 @@
+[Unit]
+Description=Read-only family calendar viewer
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=family-calendar
+Group=family-calendar
+EnvironmentFile=/etc/family-calendar-viewer/env
+ExecStart=/usr/bin/python3 /opt/family-calendar-viewer/family_calendar.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/family-calendar-viewer
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target
